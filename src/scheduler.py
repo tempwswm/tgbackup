@@ -38,8 +38,11 @@ async def modify_message(message):
         if isinstance(media, (tg_types.MessageMediaPhoto, tg_types.Photo)):
             download_file = await message.download_media(file=tempdir)
             changed_photo = await modify_pic(download_file)
+            spoiler = getattr(media, "spoiler", False)
+            file_handle = await message.client.upload_file(changed_photo)
+            media = tg_types.InputMediaUploadedPhoto(file_handle, spoiler=spoiler)
             message = await message.client.send_file(
-                config_data["backup"]["cache"], changed_photo, caption=message.text
+                config_data["backup"]["cache"], media, caption=message.text，
             )
             global_logger.debug(changed_photo)
             return message
